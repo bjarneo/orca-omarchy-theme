@@ -1,0 +1,63 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "omarchy-theme",
+  "name": "Omarchy Theme",
+  "version": "1.0.0",
+  "description": "Automatically syncs Orca's app, editor, and terminal colors with your active Omarchy desktop theme.",
+  "author": {
+    "name": "Bjarne Oeverli",
+    "url": "https://github.com/bjarneo"
+  },
+  "repository": "https://github.com/bjarneo/orca-omarchy-theme",
+  "homepage": "https://github.com/bjarneo/orca-omarchy-theme",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.251"
+  },
+  "pluginApi": 1,
+  "main": "src/index.ts",
+  "capabilities": [
+    {
+      "kind": "appearance:write"
+    },
+    {
+      "kind": "settings:own"
+    }
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "omarchy-theme.sync",
+        "title": "Sync Omarchy Theme Now"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "omarchy-status",
+        "text": "Omarchy",
+        "icon": "layers",
+        "tone": "neutral",
+        "tooltip": "Synced with Omarchy desktop theme — click to re-sync",
+        "command": "omarchy-theme.sync"
+      }
+    ],
+    "settings": [
+      {
+        "key": "enabled",
+        "title": "Auto-sync with Omarchy",
+        "description": "Automatically update Orca's app, editor, and terminal themes whenever your Omarchy theme changes.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "showStatusBar",
+        "title": "Show active theme in status bar",
+        "description": "Display the current Omarchy theme name in Orca's status bar.",
+        "type": "boolean",
+        "default": true
+      }
+    ]
+  }
+}
