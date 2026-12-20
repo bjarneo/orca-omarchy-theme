@@ -8,6 +8,8 @@ Switch your Omarchy theme once — with `omarchy theme set` or from the Omarchy 
 [![Omarchy](https://img.shields.io/badge/Omarchy-Live%20Sync-2f855a?style=flat-square)](https://omarchy.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
+![Omarchy Theme for Orca — Dark and Light preview](images/cover.png)
+
 ---
 
 ## Why

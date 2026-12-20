@@ -4,7 +4,7 @@
   "execution": "trusted-worker",
   "id": "omarchy-theme",
   "name": "Omarchy Theme",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Automatically syncs Orca's app, editor, and terminal colors with your active Omarchy desktop theme.",
   "author": {
     "name": "Bjarne Oeverli",
@@ -13,6 +13,10 @@
   "repository": "https://github.com/bjarneo/orca-omarchy-theme",
   "homepage": "https://github.com/bjarneo/orca-omarchy-theme",
   "license": "MIT",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Dark and light preview of Omarchy Theme in Orca showing Tokyo Night and Catppuccin Latte app, editor, and terminal colors"
+  },
   "engines": {
     "orca": ">=1.4.251"
   },
