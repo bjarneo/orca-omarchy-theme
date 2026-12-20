@@ -18,7 +18,7 @@ Omarchy themes your entire Linux desktop from a single `colors.toml` palette —
 
 - **Full-surface sync** — Themes Orca's workspace chrome, sidebars, tabs, popovers, agent chat bubbles, diff & Git decorations, Monaco editor `tokenColors`, and the 16-color ANSI terminal palette from one source of truth.
 - **Instant live updates** — Watches Omarchy's active theme state directory and handles `omarchy-theme-set`'s atomic directory swap cleanly, with a lightweight fallback poll so changes are never missed.
-- **Automatic dark & light mode** — Follows `mode`, `theme_type`, `light.mode`, or background luminance automatically — matching `omarchy-theme-color`.
+- **Automatic dark & light mode** — Follows `mode`, `theme_type`, `light.mode`, or background luminance automatically, switching Orca's appearance mode, surface elevation, and light-safe ANSI terminal palette (readable dark ink for `black`/`brightBlack` and contrast-checked ANSI hues on light canvases).
 - **WCAG contrast protection** — Orca drops any theme token that falls below its contrast floors (`4.5:1` for UI text/surface pairs, `3:1` for Git decorations and syntax tokens). Every mapped pair is checked and minimally nudged when needed so every stock and custom Omarchy theme renders cleanly without falling back to Orca defaults.
 - **Modern + legacy Omarchy paths** — Reads `~/.local/state/omarchy/current/theme/colors.toml` first and falls back to `~/.config/omarchy/current/theme/colors.toml` for older Omarchy installs.
 - **Zero external hooks or build step** — Pure TypeScript loaded directly by Orca's plugin runtime.

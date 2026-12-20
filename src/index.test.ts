@@ -85,6 +85,9 @@ function assertValidBundle(rawToml: string, hasLightModeFile = false, label = 't
     ['--tab-active-foreground', '--tab-active', 4.5],
     ['--tab-inactive-foreground', '--tab-bar', 4.5],
     ['--text-link', '--editor-surface', 4.5],
+    ['--text-link', '--background', 4.5],
+    ['--text-link', '--chat-inline-code', 4.5],
+    ['--text-link', '--chat-user-message', 4.5],
     ['--theme-accent-foreground', '--text-link', 4.5],
     ['--chat-bold-foreground', '--background', 4.5],
     ['--chat-bold-foreground', '--chat-user-message', 4.5],
@@ -119,6 +122,39 @@ function assertValidBundle(rawToml: string, hasLightModeFile = false, label = 't
   }
 
   assert.equal(bundle.app.base, bundle.terminal.mode)
+
+  if (bundle.app.base === 'light') {
+    const term = bundle.terminal.terminal
+    assert.ok(
+      contrastRatio(term.black, term.background) >= 4.5,
+      `${label}: light terminal black (${term.black}) unreadable on ${term.background}`
+    )
+    assert.ok(
+      contrastRatio(term.brightBlack, term.background) >= 3.5,
+      `${label}: light terminal brightBlack (${term.brightBlack}) unreadable on ${term.background}`
+    )
+    for (const key of [
+      'cursor',
+      'red',
+      'green',
+      'yellow',
+      'blue',
+      'magenta',
+      'cyan',
+      'brightRed',
+      'brightGreen',
+      'brightYellow',
+      'brightBlue',
+      'brightMagenta',
+      'brightCyan'
+    ] as const) {
+      assert.ok(
+        contrastRatio(term[key], term.background) >= 3.0,
+        `${label}: light terminal ${key} (${term[key]}) contrast < 3.0 on ${term.background}`
+      )
+    }
+  }
+
   return bundle
 }
 
@@ -132,7 +168,10 @@ describe('Omarchy palette parsing and theme mapping', () => {
     const light = assertValidBundle(LIGHT_SAMPLE, false, 'catppuccin-latte')
     assert.equal(light.app.base, 'light')
     assert.equal(light.app.tokens['--background'], '#eff1f5')
+    assert.equal(light.app.tokens['--popover'], '#eff1f5')
     assert.equal(light.terminal.terminal.background, '#eff1f5')
+    assert.notEqual(light.terminal.terminal.black, '#eff1f5')
+    assert.equal(light.terminal.terminal.brightWhite, '#eff1f5')
   })
 
   test('supports legacy ANSI color0..color15 palettes and light.mode sentinel', () => {

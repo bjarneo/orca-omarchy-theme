@@ -177,7 +177,7 @@ export function resolveOmarchyPalette(
   alias('magenta', 'purple')
   alias('bright_magenta', 'bright_purple')
 
-  // Mode resolution: explicit mode -> theme_type -> light.mode sentinel -> background brightness
+  // Mode resolution: explicit mode -> theme_type -> light.mode sentinel -> background luminance
   let mode: ThemeMode = 'dark'
   const explicitMode = (c.mode ?? c.theme_type ?? '').toLowerCase()
   if (explicitMode === 'light' || explicitMode === 'dark') {
@@ -186,7 +186,9 @@ export function resolveOmarchyPalette(
     mode = 'light'
   } else if (isHexColor(c.background)) {
     const [r, g, b] = hexToRgb(c.background)
-    mode = r + g + b > 382 ? 'light' : 'dark'
+    const lum =
+      0.2126 * (r / 255) + 0.7152 * (g / 255) + 0.0722 * (b / 255)
+    mode = lum > 0.5 ? 'light' : 'dark'
   }
 
   const background = isHexColor(c.background)
@@ -241,12 +243,14 @@ export function resolveOmarchyPalette(
     mixHex(background, '#000000', mode === 'light' ? 0.12 : 0.5)
   )
 
-  const bright_red = hex('bright_red', mixHex(red, '#ffffff', 0.2))
-  const bright_yellow = hex('bright_yellow', mixHex(yellow, '#ffffff', 0.2))
-  const bright_green = hex('bright_green', mixHex(green, '#ffffff', 0.2))
-  const bright_cyan = hex('bright_cyan', mixHex(cyan, '#ffffff', 0.2))
-  const bright_blue = hex('bright_blue', mixHex(blue, '#ffffff', 0.2))
-  const bright_magenta = hex('bright_magenta', mixHex(magenta, '#ffffff', 0.2))
+  const brightMixTarget = mode === 'light' ? '#000000' : '#ffffff'
+  const brightMixAmount = mode === 'light' ? 0.15 : 0.2
+  const bright_red = hex('bright_red', mixHex(red, brightMixTarget, brightMixAmount))
+  const bright_yellow = hex('bright_yellow', mixHex(yellow, brightMixTarget, brightMixAmount))
+  const bright_green = hex('bright_green', mixHex(green, brightMixTarget, brightMixAmount))
+  const bright_cyan = hex('bright_cyan', mixHex(cyan, brightMixTarget, brightMixAmount))
+  const bright_blue = hex('bright_blue', mixHex(blue, brightMixTarget, brightMixAmount))
+  const bright_magenta = hex('bright_magenta', mixHex(magenta, brightMixTarget, brightMixAmount))
 
   return {
     mode,
@@ -329,7 +333,7 @@ export function readCurrentOmarchyTheme(
       const hasLightModeFile = existsSync(join(themeDir, 'light.mode'))
       const raw = parseColorsToml(content)
       const palette = resolveOmarchyPalette(raw, { hasLightModeFile })
-      const fingerprint = `${currentDir}|${name}|${generation}|${stat.mtimeMs}|${stat.size}|${content}`
+      const fingerprint = `${currentDir}|${name}|${generation}|${hasLightModeFile ? 'light' : 'auto'}|${stat.mtimeMs}|${stat.size}|${content}`
 
       return {
         name,

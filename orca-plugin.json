@@ -4,7 +4,7 @@
   "execution": "trusted-worker",
   "id": "omarchy-theme",
   "name": "Omarchy Theme",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Automatically syncs Orca's app, editor, and terminal colors with your active Omarchy desktop theme.",
   "author": {
     "name": "Bjarne Oeverli",

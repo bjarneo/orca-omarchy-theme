@@ -180,25 +180,40 @@ function translucentTint(
 
 /**
  * Converts an OmarchyPalette into a full Orca app+editor theme and terminal theme.
- * Every token pair is checked against Orca's WCAG contrast rules so Orca never
- * drops a token back to its built-in defaults.
+ * Tuned for both dark and light Omarchy themes, with every token pair checked
+ * against Orca's WCAG contrast rules so Orca never drops a token back to defaults.
  */
 export function buildOrcaThemes(p: OmarchyPalette): OrcaThemeBundle {
   const isLight = p.mode === 'light'
   const contrastTarget = isLight ? '#000000' : '#ffffff'
   const textTarget = isLight ? p.foreground : p.bright_foreground
 
-  // Surfaces
+  // Surfaces: in dark mode raised cards/popovers lift lighter; in light mode
+  // sidebars recess to dark_background while popovers stay clean & bright.
   const background = p.background
   const editorSurface = p.background
   const sidebar = p.dark_background
-  const card = mixHex(background, p.foreground, isLight ? 0.03 : 0.04)
-  const popover = mixHex(background, p.foreground, isLight ? 0.05 : 0.06)
-  const muted = mixHex(background, p.foreground, isLight ? 0.07 : 0.08)
-  const secondary = mixHex(background, p.foreground, isLight ? 0.09 : 0.1)
-  const hoverFill = mixHex(background, p.foreground, isLight ? 0.11 : 0.12)
-  const sidebarHoverFill = mixHex(sidebar, p.foreground, isLight ? 0.1 : 0.12)
-  const hostBadge = mixHex(sidebar, p.foreground, isLight ? 0.08 : 0.1)
+  const card = isLight
+    ? mixHex(background, sidebar, 0.55)
+    : mixHex(background, p.foreground, 0.04)
+  const popover = isLight
+    ? background
+    : mixHex(background, p.foreground, 0.06)
+  const muted = isLight
+    ? sidebar
+    : mixHex(background, p.foreground, 0.08)
+  const secondary = isLight
+    ? mixHex(background, p.foreground, 0.06)
+    : mixHex(background, p.foreground, 0.1)
+  const hoverFill = isLight
+    ? mixHex(background, p.foreground, 0.07)
+    : mixHex(background, p.foreground, 0.12)
+  const sidebarHoverFill = isLight
+    ? mixHex(sidebar, p.foreground, 0.07)
+    : mixHex(sidebar, p.foreground, 0.12)
+  const hostBadge = isLight
+    ? mixHex(sidebar, p.foreground, 0.06)
+    : mixHex(sidebar, p.foreground, 0.1)
 
   // Foregrounds (strict >= 4.55:1 margin over Orca's 4.5:1 floor)
   const foreground = ensureContrast(p.foreground, [background, editorSurface], 4.55, contrastTarget)
@@ -209,8 +224,13 @@ export function buildOrcaThemes(p: OmarchyPalette): OrcaThemeBundle {
   const sidebarForeground = ensureContrast(foreground, [sidebar], 4.55, contrastTarget)
   const sidebarAccentForeground = ensureContrast(foreground, [sidebarHoverFill], 4.55, contrastTarget)
 
-  // Muted text (checked across background, card, popover, sidebar, muted, hostBadge, chatCodeBlock)
-  const mutedBase = p.dark_foreground || mixHex(background, foreground, 0.68)
+  // Secondary/muted text: in light mode ensure dark_foreground isn't darker than body text.
+  const fgLum = relativeLuminance(foreground)
+  const rawMutedCandidate = p.dark_foreground || mixHex(background, foreground, 0.68)
+  const mutedBase =
+    isLight && relativeLuminance(rawMutedCandidate) < fgLum
+      ? mixHex(background, foreground, 0.68)
+      : rawMutedCandidate
   const mutedForeground = ensureContrast(
     mutedBase,
     [background, card, popover, sidebar, muted, hostBadge],
@@ -218,39 +238,19 @@ export function buildOrcaThemes(p: OmarchyPalette): OrcaThemeBundle {
     textTarget
   )
 
-  // Primary action button & brand accent
-  const primary = p.accent
-  const primaryForeground = pickContrastForeground(
-    primary,
-    isLight
-      ? [p.background, '#ffffff', p.darker_background, '#000000']
-      : [p.darker_background, p.dark_background, p.background, '#000000', '#ffffff'],
-    4.55
-  )
-
-  // Links & accent fills
-  const textLink = ensureContrast(p.accent, [editorSurface, background], 4.55, textTarget)
-  const themeAccentForeground = pickContrastForeground(
-    textLink,
-    isLight
-      ? [p.background, '#ffffff', '#000000']
-      : [p.darker_background, p.background, '#000000', '#ffffff'],
-    4.55
-  )
-
   // Borders & dividers
-  const border = mixHex(background, foreground, isLight ? 0.16 : 0.15)
-  const floatingBorder = mixHex(background, foreground, isLight ? 0.2 : 0.18)
-  const inputBorder = mixHex(background, foreground, isLight ? 0.24 : 0.22)
-  const sidebarBorder = mixHex(sidebar, foreground, isLight ? 0.16 : 0.15)
-  const sectionDivider = mixHex(sidebar, foreground, isLight ? 0.12 : 0.11)
+  const border = mixHex(background, foreground, isLight ? 0.14 : 0.15)
+  const floatingBorder = mixHex(background, foreground, isLight ? 0.18 : 0.18)
+  const inputBorder = mixHex(background, foreground, isLight ? 0.22 : 0.22)
+  const sidebarBorder = mixHex(sidebar, foreground, isLight ? 0.14 : 0.15)
+  const sectionDivider = mixHex(sidebar, foreground, isLight ? 0.11 : 0.11)
 
   // Worktree active row (ensure foreground reads >= 4.55:1 on it)
-  let worktreeActive = mixHex(sidebar, p.accent, isLight ? 0.14 : 0.16)
+  let worktreeActive = mixHex(sidebar, p.accent, isLight ? 0.12 : 0.16)
   if (contrastRatio(sidebarForeground, worktreeActive) < 4.55) {
-    worktreeActive = mixHex(sidebar, foreground, 0.1)
+    worktreeActive = mixHex(sidebar, foreground, isLight ? 0.08 : 0.1)
   }
-  const worktreeActiveBorder = mixHex(sidebar, p.accent, isLight ? 0.42 : 0.38)
+  const worktreeActiveBorder = mixHex(sidebar, p.accent, isLight ? 0.38 : 0.38)
 
   // Tabs
   const tabBar = sidebar
@@ -258,36 +258,62 @@ export function buildOrcaThemes(p: OmarchyPalette): OrcaThemeBundle {
   const tabActiveForeground = ensureContrast(foreground, [tabActive], 4.55, contrastTarget)
   const tabInactiveForeground = ensureContrast(mutedForeground, [tabBar], 4.55, textTarget)
 
-  // Chat surfaces & text
-  let chatUserMessage = mixHex(background, p.accent, isLight ? 0.12 : 0.14)
+  // Chat surfaces (compute before --text-link so links meet 4.5:1 on inline code too)
+  let chatUserMessage = mixHex(background, p.accent, isLight ? 0.1 : 0.14)
   if (contrastRatio(foreground, chatUserMessage) < 4.55) {
-    chatUserMessage = mixHex(background, foreground, 0.08)
+    chatUserMessage = mixHex(background, foreground, isLight ? 0.06 : 0.08)
   }
+  const chatCodeBlock = sidebar
+  const chatInlineCode = isLight
+    ? mixHex(background, sidebar, 0.65)
+    : mixHex(background, foreground, 0.08)
+  const chatInlineCodeBorder = mixHex(background, foreground, isLight ? 0.14 : 0.14)
+
+  // Primary action button & brand accent
+  const primary = p.accent
+  const primaryForeground = pickContrastForeground(
+    primary,
+    isLight
+      ? ['#ffffff', p.background, p.darker_background, '#000000']
+      : [p.darker_background, p.dark_background, p.background, '#000000', '#ffffff'],
+    4.55
+  )
+
+  // Links & accent fills (checked against editor, canvas, inline code, and user messages)
+  const textLink = ensureContrast(
+    p.accent,
+    [editorSurface, background, chatInlineCode, chatUserMessage],
+    4.55,
+    textTarget
+  )
+  const themeAccentForeground = pickContrastForeground(
+    textLink,
+    isLight
+      ? ['#ffffff', p.background, '#000000']
+      : [p.darker_background, p.background, '#000000', '#ffffff'],
+    4.55
+  )
+
+  // Chat text & selection
+  const boldBase = isLight ? p.bright_foreground : p.bright_foreground
   const chatBoldForeground = ensureContrast(
-    p.bright_foreground,
+    boldBase,
     [background, chatUserMessage],
     4.55,
     contrastTarget
   )
-  const chatCodeBlock = sidebar
   const chatMutedForeground = ensureContrast(
     mutedForeground,
     [background, chatCodeBlock, chatUserMessage],
     4.55,
     textTarget
   )
-  let chatInlineCode = mixHex(background, foreground, isLight ? 0.07 : 0.08)
   const chatInlineCodeForeground = ensureContrast(
     p.bright_foreground,
     [chatInlineCode],
     4.55,
     contrastTarget
   )
-  // Orca also checks --chat-inline-code against --text-link
-  if (contrastRatio(textLink, chatInlineCode) < 4.55) {
-    chatInlineCode = mixHex(background, foreground, 0.04)
-  }
-  const chatInlineCodeBorder = mixHex(background, foreground, isLight ? 0.15 : 0.14)
   const chatSelectionForeground = ensureContrast(
     p.bright_foreground,
     [background],
@@ -298,7 +324,7 @@ export function buildOrcaThemes(p: OmarchyPalette): OrcaThemeBundle {
     p.accent,
     background,
     [chatSelectionForeground, foreground],
-    isLight ? 0.22 : 0.28,
+    isLight ? 0.2 : 0.28,
     4.55
   )
 
@@ -307,7 +333,7 @@ export function buildOrcaThemes(p: OmarchyPalette): OrcaThemeBundle {
     p.accent,
     editorSurface,
     [foreground],
-    isLight ? 0.22 : 0.28,
+    isLight ? 0.2 : 0.28,
     4.55
   )
 
@@ -322,7 +348,7 @@ export function buildOrcaThemes(p: OmarchyPalette): OrcaThemeBundle {
 
   // Syntax colors (Orca drops tokenColors under 3:1 against --editor-surface)
   const codeColor = (hex: string) => ensureContrast(hex, [editorSurface], 3.2, textTarget)
-  const tokComment = codeColor(p.dark_foreground || p.muted)
+  const tokComment = codeColor(mutedBase)
   const tokKeyword = codeColor(p.magenta)
   const tokOperator = codeColor(p.bright_blue)
   const tokString = codeColor(p.green)
@@ -522,29 +548,43 @@ export function buildOrcaThemes(p: OmarchyPalette): OrcaThemeBundle {
     ]
   }
 
+  // Terminal ANSI palette:
+  // In dark mode, black/brightBlack are background/muted and white/brightWhite are foreground/bright_foreground.
+  // In light mode, black must be dark ink and brightBlack a readable muted tone (never white-on-white),
+  // while white/brightWhite stay light surface shades and ANSI hues meet >= 3:1 contrast on light canvas.
+  const termAccent = (hex: string) =>
+    isLight ? ensureContrast(hex, [p.background], 3.0, textTarget) : hex
+  const termCursor = ensureContrast(p.cursor, [p.background], 3.0, contrastTarget)
+  const termBlack = isLight ? foreground : p.background
+  const termBrightBlack = isLight
+    ? ensureContrast(mutedBase, [p.background], 3.5, foreground)
+    : p.muted
+  const termWhite = isLight ? p.darker_background : p.foreground
+  const termBrightWhite = isLight ? p.background : p.bright_foreground
+
   const terminal: OrcaTerminalTheme = {
     schemaVersion: 1,
     mode: p.mode,
     terminal: {
       background: p.background,
       foreground: p.foreground,
-      cursor: p.cursor,
-      black: p.background,
-      red: p.red,
-      green: p.green,
-      yellow: p.yellow,
-      blue: p.blue,
-      magenta: p.magenta,
-      cyan: p.cyan,
-      white: p.foreground,
-      brightBlack: p.muted,
-      brightRed: p.bright_red,
-      brightGreen: p.bright_green,
-      brightYellow: p.bright_yellow,
-      brightBlue: p.bright_blue,
-      brightMagenta: p.bright_magenta,
-      brightCyan: p.bright_cyan,
-      brightWhite: p.bright_foreground
+      cursor: termCursor,
+      black: termBlack,
+      red: termAccent(p.red),
+      green: termAccent(p.green),
+      yellow: termAccent(p.yellow),
+      blue: termAccent(p.blue),
+      magenta: termAccent(p.magenta),
+      cyan: termAccent(p.cyan),
+      white: termWhite,
+      brightBlack: termBrightBlack,
+      brightRed: termAccent(p.bright_red),
+      brightGreen: termAccent(p.bright_green),
+      brightYellow: termAccent(p.bright_yellow),
+      brightBlue: termAccent(p.bright_blue),
+      brightMagenta: termAccent(p.bright_magenta),
+      brightCyan: termAccent(p.bright_cyan),
+      brightWhite: termBrightWhite
     }
   }
 
